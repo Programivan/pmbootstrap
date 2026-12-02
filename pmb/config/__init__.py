@@ -380,6 +380,9 @@ flashers: dict[str, dict[str, bool | list[str] | dict[str, list[list[str]]]]] = 
             "list_devices": [["fastboot", "devices", "-l"]],
             "flash_rootfs": [["fastboot", "flash", "$PARTITION_ROOTFS", "$IMAGE"]],
             "flash_kernel": [["fastboot", "flash", "$PARTITION_KERNEL", "$BOOT/boot.img$FLAVOR"]],
+            "flash_initboot": [
+                ["fastboot", "flash", "$PARTITION_INIT_BOOT", "$BOOT/init_boot.img$FLAVOR"]
+            ],
             "flash_vendorboot": [
                 ["fastboot", "flash", "$PARTITION_VENDOR_BOOT", "$BOOT/vendor_boot.img"]
             ],
@@ -581,6 +584,7 @@ git_repos = {
         "git@gitlab.alpinelinux.org:alpine/aports.git",
     ],
     "pmaports": [
+        "https://github.com/Programivan/pmaports.git",
         "https://gitlab.nura.eco/nura/pmaports.git",
         "git@gitlab.nura.eco:nura/pmaports.git",
     ],

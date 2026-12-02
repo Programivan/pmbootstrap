@@ -25,12 +25,19 @@ def variables(
     # See also https://gitlab.nura.eco/nura/pmbootstrap/-/issues/2243
 
     partition_kernel: str | None
+    partition_init_boot: str | None = None
     partition_vendor_boot: str | None
     partition_rootfs: str | None
 
     if method.startswith("fastboot"):
         partition_kernel = deviceinfo.flash_fastboot_partition_kernel or "boot"
-        partition_vendor_boot = deviceinfo.flash_fastboot_partition_vendor_boot or "vendor_boot"
+        partition_init_boot = deviceinfo.flash_fastboot_partition_init_boot or None
+        partition_vendor_boot = (
+            deviceinfo.flash_fastboot_partition_vendor_boot
+            if deviceinfo.flash_fastboot_partition_vendor_boot is not None
+            and deviceinfo.flash_fastboot_partition_vendor_boot != ""
+            else ("vendor_boot" if not partition_init_boot else None)
+        )
         partition_rootfs = (
             deviceinfo.flash_fastboot_partition_rootfs
             or deviceinfo.flash_fastboot_partition_system
@@ -94,6 +101,7 @@ def variables(
         "$IMAGE": "/home/pmos/rootfs/" + device + ".img",
         "$KERNEL_CMDLINE": cmdline_,
         "$PARTITION_KERNEL": partition_kernel,
+        "$PARTITION_INIT_BOOT": partition_init_boot,
         "$PARTITION_VENDOR_BOOT": partition_vendor_boot,
         "$PARTITION_INITFS": deviceinfo.flash_heimdall_partition_initfs or "RECOVERY",
         "$PARTITION_ROOTFS": partition_rootfs,

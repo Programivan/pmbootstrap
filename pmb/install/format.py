@@ -45,8 +45,9 @@ def format_partition_with_filesystem(
         mkfs_args = ["mkfs.ext4", *category_opts, "-F", "-q", "-L", label]
         if not is_disk:
             # pmb#2568: tell mkfs.ext4 to make a filesystem with enough
-            # indoes that we don't run into "out of space" errors
-            mkfs_args = [*mkfs_args, "-i", "8192"]
+            # indoes and keep only 1% reserved blocks on loop images so
+            # display managers/non-root users don't hit ENOSPC.
+            mkfs_args = [*mkfs_args, "-i", "8192", "-m", "1"]
     elif filesystem == "fat16":
         mkfs_args = ["mkfs.fat", "-F", "16", "-n", label]
     elif filesystem == "fat32":

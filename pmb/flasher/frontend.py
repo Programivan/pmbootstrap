@@ -74,7 +74,19 @@ def kernel(
             partition=partition,
             resume=resume,
         )
-        if is_gki:
+        if method.startswith("fastboot") and deviceinfo.flash_fastboot_partition_init_boot:
+            pmb.flasher.run(
+                deviceinfo,
+                method,
+                "flash_initboot",
+                cmdline=cmdline,
+                no_reboot=no_reboot,
+                partition=partition,
+                resume=resume,
+            )
+        elif is_gki and (
+            not method.startswith("fastboot") or deviceinfo.flash_fastboot_partition_vendor_boot
+        ):
             pmb.flasher.run(
                 deviceinfo,
                 method,

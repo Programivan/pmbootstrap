@@ -45,7 +45,10 @@ def get_subpartitions_size(chroot: Chroot) -> tuple[int, int]:
               partition as integer in MiB
     """
     config = get_context().config
+    deviceinfo = pmb.parse.deviceinfo()
     boot = int(config.boot_size)
+    if deviceinfo.boot_size and int(config.boot_size) == Config().boot_size:
+        boot = int(deviceinfo.boot_size)
 
     # Estimate root partition size, then add some free space. The size
     # calculation is not as trivial as one may think, and depending on the
@@ -53,7 +56,14 @@ def get_subpartitions_size(chroot: Chroot) -> tuple[int, int]:
     root = pmb.helpers.other.folder_size(chroot.path) / 1024
     root *= 1.20
     root += 50 + int(config.extra_space)
-    return (boot, round(root))
+    root_mb = round(root)
+
+    if deviceinfo.rootfs_image_max_size:
+        max_total = int(deviceinfo.rootfs_image_max_size)
+        if boot + root_mb > max_total and max_total > boot + 64:
+            root_mb = max_total - boot
+
+    return (boot, root_mb)
 
 
 def get_nonfree_packages(device: str) -> list[str]:
@@ -666,7 +676,9 @@ def write_cgpt_kpart(layout: PartitionLayout, suffix: Chroot, install_cgpt: bool
 def sanity_check_boot_size() -> None:
     default = Config().boot_size
     config = get_context().config
-    if int(config.boot_size) >= int(default):
+    deviceinfo = pmb.parse.deviceinfo()
+    min_size = int(deviceinfo.boot_size) if deviceinfo.boot_size else int(default)
+    if int(config.boot_size) >= min_size:
         return
     logging.error(
         "ERROR: your pmbootstrap has a small/invalid boot_size of"
